@@ -25,9 +25,10 @@
         .sidebar {
             background-color: #f8f9fa;
             min-height: 100vh;
+            max-height: calc(100vh - 56px);
             border-right: 1px solid #dee2e6;
             position: fixed;
-            width: 250px;
+            width: 280px;
             left: 0;
             top: 56px;
             overflow-y: auto;
@@ -54,7 +55,7 @@
         }
         
         .main-content {
-            margin-left: 250px;
+            margin-left: 280px;
             margin-top: 56px;
             padding: 30px;
             min-height: calc(100vh - 56px);
@@ -265,8 +266,8 @@
             <a class="nav-link" href="{% url 'sales_order_create' %}">➕ New Order</a>
             
             <h6 class="ps-3 text-muted mt-3 mb-2">REPORTS</h6>
-            <a class="nav-link {% if 'stock_movements' in request.resolver_match.url_name %}active{% endif %}" 
-               href="{% url 'stock_movements' %}">📑 Stock Movements</a>
+            <a class="nav-link {% if 'stock_movements_list' in request.resolver_match.url_name %}active{% endif %}" 
+               href="{% url 'stock_movements_list' %}">📑 Stock Movements</a>
             {% if is_admin %}
             <a class="nav-link" href="{% url 'export_sales' %}">📥 Export Sales</a>
             {% endif %}
