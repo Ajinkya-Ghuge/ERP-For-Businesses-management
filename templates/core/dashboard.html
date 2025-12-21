@@ -1,0 +1,165 @@
+{% extends 'base.html' %}
+
+{% block title %}Dashboard - Mini ERP{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mb-4">Welcome, {{ user.first_name|default:user.username }}! 👋</h1>
+    
+    <!-- Stats Row -->
+    <div class="row mb-4">
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-value">{{ total_customers }}</div>
+                <div class="stat-label">Total Customers</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-value">{{ total_products }}</div>
+                <div class="stat-label">Total Products</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-value">${{ today_sales|floatformat:2 }}</div>
+                <div class="stat-label">Today's Sales</div>
+            </div>
+        </div>
+        <div class="col-md-3">
+            <div class="stat-card">
+                <div class="stat-value">{{ low_stock_count }}</div>
+                <div class="stat-label">Low Stock Items</div>
+            </div>
+        </div>
+    </div>
+    
+    <div class="row">
+        <!-- Low Stock Items -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">⚠️ Low Stock Items</h5>
+                </div>
+                <div class="card-body">
+                    {% if low_stock %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>SKU</th>
+                                    <th>Product</th>
+                                    <th>Stock</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for product in low_stock %}
+                                <tr>
+                                    <td><strong>{{ product.sku }}</strong></td>
+                                    <td>{{ product.name }}</td>
+                                    <td>
+                                        <span class="badge bg-danger">{{ product.stock_qty }}</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">No low stock items.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+        
+        <!-- Recent Orders -->
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">📋 Recent Orders</h5>
+                </div>
+                <div class="card-body">
+                    {% if recent_orders %}
+                    <div class="table-responsive">
+                        <table class="table table-hover mb-0">
+                            <thead>
+                                <tr>
+                                    <th>Order #</th>
+                                    <th>Customer</th>
+                                    <th>Status</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {% for order in recent_orders %}
+                                <tr>
+                                    <td>
+                                        <a href="{% url 'sales_order_detail' order.pk %}">
+                                            {{ order.order_number }}
+                                        </a>
+                                    </td>
+                                    <td>{{ order.customer.name }}</td>
+                                    <td>
+                                        <span class="badge status-{{ order.status }}">{{ order.get_status_display }}</span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                    {% else %}
+                    <p class="text-muted mb-0">No recent orders.</p>
+                    {% endif %}
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Quick Actions -->
+    <div class="card mt-4">
+        <div class="card-header">
+            <h5 class="mb-0">🚀 Quick Actions</h5>
+        </div>
+        <div class="card-body">
+            <div class="row">
+                {%  if is_admin %}
+               <div class="col-md-3 text-end">
+                   <a href="{% url 'product_create' %}" class="btn btn-primary w-100">
+                        ➕ New Product
+                    </a>
+               </div>
+               {% else %}
+               <div class="col-md-3 text-end">
+                   <a href="{% url 'product_create' %}" class="btn btn-primary w-100">
+                          Product list
+                    </a>
+               </div>
+
+                {% endif %}
+                
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'customer_create' %}" class="btn btn-success w-100">
+                        ➕ New Customer
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'sales_order_create' %}" class="btn btn-info w-100">
+                        📋 New Order
+                    </a>
+                </div>
+                {% if is_admin %}
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'stock_movements_list' %}" class="btn btn-secondary w-100">
+                        📦 Stock Movements
+                    </a>
+                </div>
+                <div class="col-md-3 mb-3">
+                    <a href="{% url 'export_sales' %}" class="btn btn-warning w-100">
+                        📥 Export Sales
+                    </a>
+                </div>
+                {% endif %}
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
