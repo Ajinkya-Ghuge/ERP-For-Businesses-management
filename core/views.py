@@ -103,20 +103,6 @@ def dashboard(request):
     return render(request, 'core/dashboard.html', context)
 
 
-@login_required
-def stock_movements(request):
-    movements = StockMovement.objects.all()
-    product = request.GET.get('product', '')
-    
-    if product:
-        movements = movements.filter(product__sku__icontains=product)
-    
-    context = {
-        'movements': movements,
-        'product': product,
-        'is_admin': is_admin(request.user),
-    }
-    return render(request, 'core/stock_movements.html', context)
 
 
 @login_required
