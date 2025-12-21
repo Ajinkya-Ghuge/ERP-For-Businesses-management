@@ -1,0 +1,23 @@
+{% extends 'base.html' %}
+
+{% block title %}Cancel Order - Mini ERP{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="alert alert-danger" role="alert">
+                <h4 class="alert-heading">Cancel Order</h4>
+                <p>Are you sure you want to cancel order <strong>{{ order.order_number }}</strong>?</p>
+                <p class="mb-0"><small>Stock will be automatically restored to inventory.</small></p>
+            </div>
+            
+            <form method="post" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-lg me-2">Cancel Order</button>
+                <a href="{% url 'sales_order_detail' order.pk %}" class="btn btn-secondary btn-lg">Go Back</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}

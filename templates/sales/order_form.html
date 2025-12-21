@@ -1,0 +1,128 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ action }} Sales Order - Mini ERP{% endblock %}
+
+{% block extra_js %}
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const productSelects = document.querySelectorAll('select[name*="product"]');
+    const priceInputs = document.querySelectorAll('input[name*="price"]');
+    
+    productSelects.forEach((select, index) => {
+        select.addEventListener('change', function() {
+            const priceInput = document.querySelector(`input[name="salesorderdetail_set-${index}-price"]`);
+            if (this.value && priceInput) {
+                fetch(`{% url 'get_product_price' 0 %}`.replace('0', this.value))
+                    .then(response => response.json())
+                    .then(data => {
+                        priceInput.value = data.price;
+                        calculateTotal(index);
+                    });
+            }
+        });
+    });
+    
+    document.querySelectorAll('input[name*="quantity"], input[name*="price"]').forEach(input => {
+        input.addEventListener('change', function() {
+            const index = this.name.match(/\d+/)[0];
+            calculateTotal(index);
+        });
+    });
+});
+
+function calculateTotal(index) {
+    const qty = document.querySelector(`input[name="salesorderdetail_set-${index}-quantity"]`);
+    const price = document.querySelector(`input[name="salesorderdetail_set-${index}-price"]`);
+    const total = document.querySelector(`input[name="salesorderdetail_set-${index}-total"]`);
+    
+    if (qty && price && total) {
+        total.value = (parseFloat(qty.value) * parseFloat(price.value)).toFixed(2);
+    }
+}
+</script>
+{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mb-4">{{ action }} Sales Order</h1>
+    
+    <div class="row">
+        <div class="col-md-12">
+            <div class="card">
+                <div class="card-body">
+                    <form method="post" novalidate>
+                        {% csrf_token %}
+                        
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.customer.id_for_label }}" class="form-label">Customer *</label>
+                                    {{ form.customer }}
+                                    {% if form.customer.errors %}<div class="text-danger small">{{ form.customer.errors }}</div>{% endif %}
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label for="{{ form.status.id_for_label }}" class="form-label">Status</label>
+                                    {{ form.status }}
+                                    {% if form.status.errors %}<div class="text-danger small">{{ form.status.errors }}</div>{% endif %}
+                                </div>
+                            </div>
+                        </div>
+                        
+                        <div class="mt-4 mb-4">
+                            <h5>Order Items</h5>
+                            
+                            {{ formset.management_form }}
+                            
+                            <div class="table-responsive">
+                                <table class="table table-sm">
+                                    <thead>
+                                        <tr>
+                                            <th>Product</th>
+                                            <th>Quantity</th>
+                                            <th>Price</th>
+                                            <th>Total</th>
+                                            <th></th>
+                                        </tr>
+                                    </thead>
+                                    <tbody>
+                                        {% for form in formset %}
+                                        <tr class="formset-row">
+                                            <td>{{ form.product }}</td>
+                                            <td>{{ form.quantity }}</td>
+                                            <td>{{ form.price }}</td>
+                                            <td>
+                                                <input type="number" class="form-control" readonly name="{{ form.total.html_name }}" value="0.00" step="0.01">
+                                            </td>
+                                            <td>
+                                                {% if form.DELETE %}
+                                                {{ form.DELETE }}
+                                                {% endif %}
+                                            </td>
+                                        </tr>
+                                        {% endfor %}
+                                    </tbody>
+                                </table>
+                            </div>
+                            
+                            {% if formset.errors %}
+                            <div class="alert alert-danger">
+                                {{ formset.errors }}
+                            </div>
+                            {% endif %}
+                        </div>
+                        
+                        <div class="d-flex gap-2">
+                            <button type="submit" class="btn btn-primary btn-lg">
+                                💾 Save Order
+                            </button>
+                            <a href="{% url 'sales_order_list' %}" class="btn btn-secondary btn-lg">Cancel</a>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}
