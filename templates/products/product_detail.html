@@ -1,0 +1,87 @@
+{% extends 'base.html' %}
+
+{% block title %}{{ product.name }} - Mini ERP{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>{{ product.name }}</h1>
+            <p class="text-muted">SKU: {{ product.sku }}</p>
+        </div>
+        {% if is_admin %}
+        <div class="col-md-4 text-end">
+            <a href="{% url 'product_update' product.pk %}" class="btn btn-warning">Edit</a>
+            <a href="{% url 'product_delete' product.pk %}" class="btn btn-danger">Delete</a>
+            <a href="{% url 'product_list' %}" class="btn btn-secondary">Back</a>
+        </div>
+        {% endif %}
+    </div>
+    
+    <div class="row">
+        <div class="col-md-4">
+            {% if product.image %}
+            <div class="card mb-4">
+                <img src="{{ product.image.url }}" class="card-img-top" alt="{{ product.name }}" style="max-height: 400px; object-fit: cover;">
+            </div>
+            {% else %}
+            <div class="card mb-4 text-center text-muted p-5">
+                <p>No image available</p>
+            </div>
+            {% endif %}
+        </div>
+        
+        <div class="col-md-8">
+            <div class="card">
+                <div class="card-header">
+                    <h5 class="mb-0">Product Details</h5>
+                </div>
+                <div class="card-body">
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Category:</strong></p>
+                            <p class="text-muted">{{ product.category }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Cost Price:</strong></p>
+                            <p class="text-muted">${{ product.cost_price|floatformat:2 }}</p>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Selling Price:</strong></p>
+                            <p class="text-muted">${{ product.selling_price|floatformat:2 }}</p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Profit Margin:</strong></p>
+                            <p class="text-muted">
+                                {% if product.cost_price > 0 %}
+                                {{ profit_percent|floatformat:1 }}%
+                                {% else %}
+                                N/A
+                                {% endif %}
+                            </p>
+                        </div>
+                    </div>
+                    
+                    <div class="row mb-3">
+                        <div class="col-md-6">
+                            <p><strong>Stock Quantity:</strong></p>
+                            {% if product.stock_qty < 10 %}
+                            <p><span class="badge bg-danger">{{ product.stock_qty }} Units</span></p>
+                            {% else %}
+                            <p><span class="badge bg-success">{{ product.stock_qty }} Units</span></p>
+                            {% endif %}
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>Created:</strong></p>
+                            <p class="text-muted">{{ product.created_at|date:"Y-m-d H:i" }}</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

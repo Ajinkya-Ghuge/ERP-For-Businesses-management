@@ -1,0 +1,96 @@
+{% extends 'base.html' %}
+
+{% block title %}Products - Mini ERP{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row mb-4">
+        <div class="col-md-8">
+            <h1>📦 Products</h1>
+        </div>
+        {% if is_admin %}
+        <div class="col-md-4 text-end">
+            <a href="{% url 'product_create' %}" class="btn btn-primary btn-lg">
+                ➕ New Product
+            </a>
+        </div>
+        {% endif %}
+    </div>
+    
+    <!-- Search & Filter -->
+    <div class="card mb-4">
+        <div class="card-body">
+            <form method="get" class="row g-3">
+                <div class="col-md-6">
+                    <input type="text" name="search" class="form-control" placeholder="Search by SKU or Name..." value="{{ search_query }}">
+                </div>
+                <div class="col-md-3">
+                    <select name="category" class="form-select">
+                        <option value="">All Categories</option>
+                        {% for cat in categories %}
+                        <option value="{{ cat }}" {% if cat == selected_category %}selected{% endif %}>{{ cat }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <button type="submit" class="btn btn-primary w-100">
+                        🔍 Search
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+    
+    <!-- Products Table -->
+    <div class="card">
+        <div class="table-responsive">
+            <table class="table table-hover mb-0">
+                <thead>
+                    <tr>
+                        <th>SKU</th>
+                        <th>Name</th>
+                        <th>Category</th>
+                        <th>Cost Price</th>
+                        <th>Selling Price</th>
+                        <th>Stock</th>
+                        <th>Actions</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    {% for product in products %}
+                    <tr>
+                        <td><strong>{{ product.sku }}</strong></td>
+                        <td>
+                            <a href="{% url 'product_detail' product.pk %}" class="text-decoration-none">
+                                {{ product.name }}
+                            </a>
+                        </td>
+                        <td>{{ product.category }}</td>
+                        <td>${{ product.cost_price|floatformat:2 }}</td>
+                        <td>${{ product.selling_price|floatformat:2 }}</td>
+                        <td>
+                            {% if product.stock_qty < 10 %}
+                            <span class="badge bg-danger">{{ product.stock_qty }}</span>
+                            {% else %}
+                            <span class="badge bg-success">{{ product.stock_qty }}</span>
+                            {% endif %}
+                        </td>
+                        <td>
+                            <a href="{% url 'product_detail' product.pk %}" class="btn btn-sm btn-info">View</a>
+                            {% if is_admin %}
+                            <a href="{% url 'product_update' product.pk %}" class="btn btn-sm btn-warning">Edit</a>
+                            <a href="{% url 'product_delete' product.pk %}" class="btn btn-sm btn-danger">Delete</a>
+                            {% endif %}
+                        </td>
+                    </tr>
+                    {% empty %}
+                    <tr>
+                        <td colspan="7" class="text-center text-muted py-4">No products found.</td>
+                    </tr>
+                    {% endfor %}
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+{% endblock %}

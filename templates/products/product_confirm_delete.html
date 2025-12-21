@@ -1,0 +1,22 @@
+{% extends 'base.html' %}
+
+{% block title %}Delete Product - Mini ERP{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <div class="row">
+        <div class="col-md-6">
+            <div class="alert alert-danger" role="alert">
+                <h4 class="alert-heading">Delete Product</h4>
+                <p>Are you sure you want to delete <strong>{{ product.name }}</strong> ({{ product.sku }})? This action cannot be undone.</p>
+            </div>
+            
+            <form method="post" class="d-inline">
+                {% csrf_token %}
+                <button type="submit" class="btn btn-danger btn-lg me-2">Delete</button>
+                <a href="{% url 'product_list' %}" class="btn btn-secondary btn-lg">Cancel</a>
+            </form>
+        </div>
+    </div>
+</div>
+{% endblock %}
