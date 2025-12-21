@@ -264,11 +264,10 @@
             <a class="nav-link {% if 'sales_order' in request.resolver_match.url_name %}active{% endif %}" 
                href="{% url 'sales_order_list' %}">📋 Sales Orders</a>
             <a class="nav-link" href="{% url 'sales_order_create' %}">➕ New Order</a>
-            
+            {% if is_admin %}
             <h6 class="ps-3 text-muted mt-3 mb-2">REPORTS</h6>
             <a class="nav-link {% if 'stock_movements_list' in request.resolver_match.url_name %}active{% endif %}" 
                href="{% url 'stock_movements_list' %}">📑 Stock Movements</a>
-            {% if is_admin %}
             <a class="nav-link" href="{% url 'export_sales' %}">📥 Export Sales</a>
             {% endif %}
         </nav>
