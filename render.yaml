@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: mini-erp
+    runtime: python
+    buildCommand: "./build.sh"
+    startCommand: "gunicorn erp_system.wsgi:application"
+    healthCheckPath: /login/
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DEBUG
+        value: False
+      - key: DATABASE_URL
+        fromDatabase:
+          name: mini-erp-db
+          property: connectionString
+
+databases:
+  - name: mini-erp-db
+    plan: free
