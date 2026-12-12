@@ -74,6 +74,35 @@ def user_logout(request):
 
 
 @login_required
+@require_http_methods(["GET", "POST"])
+def account_settings(request):
+    try:
+        current_role = request.user.userrole.role
+    except UserRole.DoesNotExist:
+        current_role = 'sales_user'
+        UserRole.objects.create(user=request.user, role=current_role)
+
+    if request.method == 'POST':
+        if 'change_role' in request.POST:
+            selected_role = request.POST.get('role')
+
+            if selected_role not in ('admin', 'sales_user'):
+                messages.error(request, 'Please select a valid role.')
+            else:
+                user_role, _ = UserRole.objects.get_or_create(user=request.user)
+                user_role.role = selected_role
+                user_role.save()
+                messages.success(request, f'Your role was changed to {user_role.get_role_display()}.')
+                return redirect('account_settings')
+
+    context = {
+        'current_role': current_role,
+        'is_admin': is_admin(request.user),
+    }
+    return render(request, 'core/account_settings.html', context)
+
+
+@login_required
 def dashboard(request):
     # Dashboard stats
     total_customers = Customer.objects.count()

@@ -9,10 +9,7 @@ class SalesOrderForm(forms.ModelForm):
 
     class Meta:
         model = SalesOrder
-        fields = ['customer', 'status']
-        widgets = {
-            'status': forms.Select(attrs={'class': 'form-control'}),
-        }
+        fields = ['customer']
 
 
 class SalesOrderDetailForm(forms.ModelForm):

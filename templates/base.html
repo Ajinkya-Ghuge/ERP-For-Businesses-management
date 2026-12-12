@@ -227,6 +227,23 @@
                             👤 {{ user.username }}
                         </a>
                         <ul class="dropdown-menu dropdown-menu-end">
+                            <li>
+                                <span class="dropdown-item-text text-muted">
+                                    Role: {% if is_admin %}Admin{% else %}Sales User{% endif %}
+                                </span>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
+                            <li class="px-3 py-2">
+                                <form method="post" action="{% url 'account_settings' %}">
+                                    {% csrf_token %}
+                                    <input type="hidden" name="change_role" value="1">
+                                    <div class="d-flex gap-2">
+                                        <button class="btn btn-sm btn-primary flex-fill" type="submit" name="role" value="admin">Admin</button>
+                                        <button class="btn btn-sm btn-secondary flex-fill" type="submit" name="role" value="sales_user">Sales</button>
+                                    </div>
+                                </form>
+                            </li>
+                            <li><hr class="dropdown-divider"></li>
                             <li><a class="dropdown-item" href="{% url 'logout' %}">Logout</a></li>
                         </ul>
                     </li>

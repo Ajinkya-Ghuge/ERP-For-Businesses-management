@@ -1,0 +1,35 @@
+{% extends 'base.html' %}
+
+{% block title %}Account Settings - Mini ERP{% endblock %}
+
+{% block content %}
+<div class="container-fluid">
+    <h1 class="mb-4">Account Settings</h1>
+
+    <div class="row">
+        <div class="col-lg-6">
+            <div class="card">
+                <div class="card-header">Change Role</div>
+                <div class="card-body">
+                    <p class="text-muted">Current role: <strong>{% if current_role == 'admin' %}Admin{% else %}Sales User{% endif %}</strong></p>
+
+                    <form method="post">
+                        {% csrf_token %}
+                        <input type="hidden" name="change_role" value="1">
+
+                        <div class="mb-3">
+                            <label class="form-label" for="role">Role</label>
+                            <select class="form-select" id="role" name="role" required>
+                                <option value="admin" {% if current_role == 'admin' %}selected{% endif %}>Admin</option>
+                                <option value="sales_user" {% if current_role == 'sales_user' %}selected{% endif %}>Sales User</option>
+                            </select>
+                        </div>
+
+                        <button class="btn btn-primary" type="submit">Change Role</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+</div>
+{% endblock %}

@@ -12,7 +12,7 @@ class SalesOrderAdmin(admin.ModelAdmin):
     list_display = ('order_number', 'customer', 'order_date', 'status', 'total_amount')
     list_filter = ('status', 'order_date')
     search_fields = ('order_number', 'customer__name')
-    readonly_fields = ('order_number', 'created_at', 'updated_at')
+    readonly_fields = ('order_number', 'status', 'created_at', 'updated_at')
     inlines = [SalesOrderDetailInline]
 
 

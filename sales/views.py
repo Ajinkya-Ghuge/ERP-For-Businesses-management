@@ -1,6 +1,7 @@
 from django.shortcuts import render, redirect, get_object_or_404
 from django.contrib.auth.decorators import login_required
 from django.contrib import messages
+from django.db import transaction
 from django.db.models import Q
 from django.http import JsonResponse
 from .models import SalesOrder, SalesOrderDetail
@@ -108,27 +109,39 @@ def sales_order_confirm(request, pk):
     order = get_object_or_404(SalesOrder, pk=pk)
     
     if order.status == 'pending':
-        # Reduce stock for each item
-        for detail in order.salesorderdetail_set.all():
-            product = detail.product
-            if product.stock_qty >= detail.quantity:
+        with transaction.atomic():
+            locked_order = SalesOrder.objects.select_for_update().get(pk=order.pk)
+            if locked_order.status != 'pending':
+                return redirect('sales_order_detail', pk=locked_order.pk)
+
+            details = list(
+                locked_order.salesorderdetail_set.select_related('product').select_for_update()
+            )
+
+            insufficient = next(
+                (detail.product for detail in details if detail.product.stock_qty < detail.quantity),
+                None,
+            )
+            if insufficient:
+                messages.error(request, f'Not enough product in stock for {insufficient.name}')
+                return redirect('sales_order_detail', pk=locked_order.pk)
+
+            for detail in details:
+                product = detail.product
                 product.stock_qty -= detail.quantity
-                product.save()
-                
-                # Log stock movement
+                product.save(update_fields=['stock_qty'])
+
                 StockMovement.objects.create(
                     product=product,
                     quantity=detail.quantity,
                     movement_type='out',
-                    reference_order=order.order_number,
+                    reference_order=locked_order.order_number,
                     user=request.user,
                 )
-            else:
-                messages.error(request, f'NOT Enough  product in stock for {product.name}')
-                return redirect('sales_order_detail', pk=order.pk)
-        
-        order.status = 'confirmed'
-        order.save()
+
+            locked_order.status = 'confirmed'
+            locked_order.save(update_fields=['status', 'updated_at'])
+
         messages.success(request, 'Sales Order confirmed and stock updated.')
     
     return redirect('sales_order_detail', pk=order.pk)
