@@ -483,9 +483,6 @@ This project is open source and available for educational purposes.
 
 **Ajinkya Ghuge**
 
-- GitHub: [@AjinkyaGhuge](https://github.com/AjinkyaGhuge) *(update with your actual GitHub)*
-- Email: ajinkya.ghuge@example.com *(update with your email)*
-- LinkedIn: [Ajinkya Ghuge](https://linkedin.com/in/ajinkya-ghuge) *(update with your LinkedIn)*
 
 ## 🙏 Acknowledgments
 
